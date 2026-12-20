@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trama — Cerebro automático de apuntes y PDFs</title>
+  <meta name="description" content="Espacio neural místico tipo Obsidian: subí apuntes y PDFs, descubrí conceptos automáticos y buscá por intención en tiempo real.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- TOP BAR COMPACTA (52px) -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="../index.html" class="hub-link" aria-label="Volver al Hub de propuestas">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 3L5 8l5 5"/>
+        </svg>
+        <span class="hub-link-text">Hub</span>
+      </a>
+      <span class="topbar-sep" aria-hidden="true"></span>
+      <button type="button" class="brand" id="brandResetBtn" aria-label="Centrar cerebro de Trama">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6.5 14.5C4.5 13 4.5 9.5 6.8 8C8.2 7.1 10 7.2 11.2 8.2" stroke="#22D3EE" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M17.5 9.5C19.5 11 19.5 14.5 17.2 16C15.8 16.9 14 16.8 12.8 15.8" stroke="#A855F7" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M8.5 15.5L15.5 8.5" stroke="#22D3EE" stroke-width="1.3" stroke-linecap="round" opacity="0.8"/>
+          <circle cx="6.5" cy="14.5" r="2" fill="#22D3EE"/>
+          <circle cx="17.5" cy="9.5" r="2" fill="#A855F7"/>
+          <circle cx="12" cy="12" r="2.2" fill="#F1F5F9" stroke="#A855F7" stroke-width="1.2"/>
+        </svg>
+        <h1 class="brand-name">Trama</h1>
+      </button>
+      <span class="brand-tagline">Cerebro automático de apuntes y PDFs</span>
+    </div>
+
+    <div class="topbar-center">
+      <form class="search-form" id="searchForm" autocomplete="off" role="search">
+        <span class="kbd-badge" aria-hidden="true">⌘K</span>
+        <label for="intentInput" class="sr-only">Buscar por idea o intención</label>
+        <input
+          type="search"
+          id="intentInput"
+          class="search-input"
+          placeholder="Buscar por idea o intención..."
+          aria-label="Buscar por idea o intención"
+        >
+        <button type="button" class="search-clear is-hidden" id="clearSearchBtn" aria-label="Limpiar búsqueda">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8"/>
+          </svg>
+        </button>
+        <div class="mode-toggle" role="group" aria-label="Modo de búsqueda">
+          <button type="button" class="mode-btn is-active" data-mode="intent" aria-pressed="true">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 2l1.3 3.7L13 7l-3.7 1.3L8 12l-1.3-3.7L3 7l3.7-1.3L8 2z"/>
+              <path d="M12.5 11.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6.6-1.4z"/>
+            </svg>
+            <span class="mode-label-full">Por intención</span>
+            <span class="mode-label-short">Intención</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="exact" aria-pressed="false">
+            <span class="mode-label-full">Ctrl+F Exacto</span>
+            <span class="mode-label-short">Exacto</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" class="btn-upload-primary" id="openUploadBtn">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M8 3v10M3 8h10"/>
+        </svg>
+        <span class="btn-upload-full">Subir PDF / Nota</span>
+        <span class="btn-upload-short">Subir</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- TABS MÓVIL (<= 768px) -->
+  <nav class="mobile-tabs" role="tablist" aria-label="Navegación móvil">
+    <button type="button" class="mobile-tab is-active" data-mobile-panel="brain" role="tab" aria-selected="true">Cerebro</button>
+    <button type="button" class="mobile-tab" data-mobile-panel="vault" role="tab" aria-selected="false">Bóveda</button>
+    <button type="button" class="mobile-tab" data-mobile-panel="inspector" role="tab" aria-selected="false">Nota</button>
+  </nav>
+
+  <!-- WORKSPACE DE 3 ZONAS -->
+  <main class="workspace" id="workspace" data-mobile-panel="brain">
+    <!-- IZQUIERDA: BÓVEDA DE APUNTES Y PDFS (260px) -->
+    <aside class="vault-panel" id="vaultPanel" aria-label="Bóveda de apuntes y PDFs">
+      <div class="vault-head">
+        <div class="vault-title-row">
+          <h2 class="vault-title">Algoritmos II</h2>
+          <span class="mono-pill" id="vaultStatsPill">9 arch</span>
+        </div>
+        <p class="vault-sub" id="vaultSubText">3 unidades activas · 1 sin cubrir</p>
+      </div>
+
+      <div class="dropzone" id="vaultDropzone" tabindex="0" role="button" aria-label="Arrastrar PDFs o apuntes o hacer clic para subir">
+        <input type="file" id="quickFileInput" class="sr-only" accept=".txt,.md,.pdf">
+        <div class="dropzone-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8 10V3M5 5.5L8 2.5l3 3"/>
+            <path d="M2.5 10.5v2a1 1 0 001 1h9a1 1 0 001-1v-2"/>
+          </svg>
+        </div>
+        <p class="dropzone-text">Arrastrá PDFs o apuntes acá</p>
+        <p class="dropzone-hint">Detecta conceptos y teje sinapsis en local</p>
+      </div>
+
+      <div class="vault-inject-row">
+        <button type="button" class="btn-inject" id="injectSampleBtn">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9.5 1.5L3 9h4.5l-1 5.5L13 7H8.5l1-5.5z"/>
+          </svg>
+          <span id="injectSampleLabel">Inyectar Teórica 4.pdf</span>
+        </button>
+      </div>
+
+      <div class="vault-tree" id="vaultTree" role="tree" aria-label="Archivos por unidad"></div>
+
+      <div class="vault-chips">
+        <div class="vault-chips-head">
+          <span>Consultas rápidas</span>
+          <button type="button" class="link-reset is-hidden" id="resetCorpusBtn">Restablecer</button>
+        </div>
+        <div class="quick-query-list" role="group" aria-label="Búsquedas de demostración">
+          <button type="button" class="quick-chip" data-query="¿dos alumnos con el mismo legajo?">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l1.2 3.3L12.5 6.5l-3.3 1.2L8 11l-1.2-3.3L3.5 6.5l3.3-1.2L8 2z"/></svg>
+            <span>¿dos alumnos con el mismo legajo?</span>
+          </button>
+          <button type="button" class="quick-chip" data-query="rotaciones de altura">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l1.2 3.3L12.5 6.5l-3.3 1.2L8 11l-1.2-3.3L3.5 6.5l3.3-1.2L8 2z"/></svg>
+            <span>rotaciones de altura</span>
+          </button>
+          <button type="button" class="quick-chip" data-query="camino más corto">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l1.2 3.3L12.5 6.5l-3.3 1.2L8 11l-1.2-3.3L3.5 6.5l3.3-1.2L8 2z"/></svg>
+            <span>camino más corto</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTRO: EL GRAN CEREBRO DE NODOS INTERACTIVO -->
+    <section class="brain-stage" id="brainStage" aria-label="Cerebro neural interactivo de conceptos y archivos">
+      <div class="brain-hud-top">
+        <div class="filter-group" role="group" aria-label="Filtrar nodos del cerebro">
+          <button type="button" class="filter-btn is-active" data-filter="all">Todo el cerebro</button>
+          <button type="button" class="filter-btn" data-filter="concept">Solo conceptos</button>
+          <button type="button" class="filter-btn" data-filter="file">Solo archivos</button>
+        </div>
+        <div class="brain-hud-right">
+          <span class="brain-metrics" id="brainMetrics">23 nodos · 0 sinapsis</span>
+          <button type="button" class="btn-hud" id="centerBrainBtn" title="Centrar vista del cerebro">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="8" cy="8" r="3"/>
+              <path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"/>
+            </svg>
+            <span>Centrar cerebro</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Banner contextual de búsqueda (aparece solo durante búsquedas) -->
+      <div class="search-banner is-hidden" id="searchBanner" role="status" aria-live="polite"></div>
+
+      <!-- Live Draft Pill cuando el usuario escribe en vivo -->
+      <div class="draft-banner is-hidden" id="draftBanner" aria-live="polite">
+        <span class="draft-pulse-dot" aria-hidden="true"></span>
+        <span id="draftBannerText">Escuchando tu nota en vivo...</span>
+      </div>
+
+      <canvas id="brainCanvas" class="brain-canvas" aria-label="Grafo force-directed interactivo con nodos de apuntes, PDFs y conceptos automáticos"></canvas>
+
+      <div class="brain-hud-bottom">
+        <div class="brain-legend" aria-label="Significado de colores">
+          <span class="legend-item"><i class="dot dot-concept" aria-hidden="true"></i>Concepto auto</span>
+          <span class="legend-item"><i class="dot dot-pdf" aria-hidden="true"></i>PDF</span>
+          <span class="legend-item"><i class="dot dot-note" aria-hidden="true"></i>Apunte</span>
+          <span class="legend-item"><i class="dot dot-match" aria-hidden="true"></i>Nuevo / match</span>
+        </div>
+        <div class="brain-hint">Arrastrá nodos · Rueda para zoom · Arrastrá fondo para mover</div>
+      </div>
+    </section>
+
+    <!-- DERECHA: INSPECTOR DE CONOCIMIENTO + EDITOR EN VIVO (360px) -->
+    <aside class="inspector-panel" id="inspectorPanel" aria-label="Inspector de conocimiento y editor en vivo">
+      <div class="inspector-tabs" role="tablist" aria-label="Modo del inspector">
+        <button type="button" class="inspector-tab is-active" data-inspector-tab="reader" role="tab" aria-selected="true">Conexión / Lector</button>
+        <button type="button" class="inspector-tab" data-inspector-tab="writer" role="tab" aria-selected="false">Escribir nota en vivo</button>
+      </div>
+
+      <!-- TAB 1: CONEXIÓN / LECTOR -->
+      <div class="inspector-body" id="readerTabBody" role="tabpanel"></div>
+
+      <!-- TAB 2: ESCRIBIR NOTA EN VIVO -->
+      <div class="inspector-body is-hidden" id="writerTabBody" role="tabpanel">
+        <div class="writer-shell">
+          <div class="writer-intro">
+            <h2 class="inspector-heading">Nota en vivo</h2>
+            <p class="inspector-lead">Mientras escribís, Trama detecta conceptos y teje hilos punteados en tiempo real sobre el cerebro.</p>
+          </div>
+
+          <form id="liveNoteForm" class="writer-form" autocomplete="off">
+            <div class="field-row">
+              <label for="liveNoteTitle" class="field-label">Nombre de la nota</label>
+              <input type="text" id="liveNoteTitle" class="field-input" value="apunte-en-vivo.md" placeholder="ej: repaso-dijkstra-hash.md" required>
+            </div>
+
+            <div class="field-row">
+              <div class="field-label-row">
+                <label for="liveNoteUnit" class="field-label">Unidad</label>
+                <button type="button" class="inline-example-btn" id="fillLiveExampleBtn">Probar ejemplo</button>
+              </div>
+              <select id="liveNoteUnit" class="field-select">
+                <option value="auto">Auto-detectar por contenido</option>
+                <option value="U1">U1 · Tablas Hash</option>
+                <option value="U2">U2 · Árboles AVL / B-Trees</option>
+                <option value="U3">U3 · Grafos</option>
+                <option value="U4">U4 · Prog. Dinámica</option>
+              </select>
+            </div>
+
+            <div class="field-row">
+              <label for="liveNoteText" class="field-label">Tu apunte</label>
+              <textarea
+                id="liveNoteText"
+                class="field-textarea"
+                rows="6"
+                placeholder="Ej: En dijkstra si hay pesos negativos conviene bellman ford o grafos con tablas hash..."
+              ></textarea>
+            </div>
+
+            <div class="live-preview-box" id="livePreviewBox">
+              <div class="live-preview-head">
+                <span>Sinapsis detectadas mientras escribís</span>
+                <span class="mono-pill" id="liveMatchCount">0</span>
+              </div>
+              <div id="liveMatchesContent" class="live-matches-empty">Empezá a escribir dos líneas para ver cómo el cerebro ilumina conexiones en vivo.</div>
+            </div>
+
+            <div class="writer-actions">
+              <button type="submit" class="btn-save-brain" id="saveLiveNoteBtn">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 2l1.4 3.6L13 7l-3.6 1.4L8 12l-1.4-3.6L3 7l3.6-1.4L8 2z"/>
+                </svg>
+                <span>Guardar en el cerebro</span>
+              </button>
+              <button type="button" class="btn-ghost-sm" id="clearDraftBtn">Limpiar</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MODAL: SUBIR PDF / NOTA -->
+  <div class="modal-backdrop is-hidden" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <h2 id="uploadModalTitle" class="modal-title">Subir PDF o crear apunte</h2>
+          <p class="modal-sub">Se indexa localmente en el navegador y se conecta al cerebro en vivo.</p>
+        </div>
+        <button type="button" class="icon-btn" id="closeUploadBtn" aria-label="Cerrar ventana">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 4l8 8M12 4l-8 8"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="uploadForm" class="modal-body" autocomplete="off">
+        <div class="field-row">
+          <label for="modalFileInput" class="field-label">Archivo local (.md, .txt o .pdf)</label>
+          <input type="file" id="modalFileInput" class="field-file" accept=".txt,.md,.pdf">
+          <p class="field-hint" id="modalFileNotice">Los archivos .md y .txt se leen directo. Para PDFs binarios podés pegar el texto o cargar Teórica 4.pdf.</p>
+        </div>
+
+        <div class="field-grid-2">
+          <div class="field-row">
+            <label for="modalSourceTitle" class="field-label">Nombre de archivo</label>
+            <input type="text" id="modalSourceTitle" class="field-input" placeholder="resumen-dp-clase-11.md" required>
+          </div>
+          <div class="field-row">
+            <label for="modalSourceUnit" class="field-label">Unidad</label>
+            <select id="modalSourceUnit" class="field-select">
+              <option value="auto">Auto-detectar</option>
+              <option value="U1">U1 · Tablas Hash</option>
+              <option value="U2">U2 · AVL y B-Trees</option>
+              <option value="U3">U3 · Grafos</option>
+              <option value="U4">U4 · Prog. Dinámica</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label for="modalSourceText" class="field-label">Contenido del apunte o extracto del PDF</label>
+          <textarea id="modalSourceText" class="field-textarea" rows="5" placeholder="Pegá tus apuntes acá. Si usás 'a diferencia de', 'sin embargo' o 'en cambio', Trama marca un contraste." required></textarea>
+        </div>
+
+        <div class="modal-error is-hidden" id="uploadError" role="alert"></div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn-inject-outline" id="modalLoadTeoricaBtn">Cargar Teórica 4.pdf</button>
+          <div class="modal-foot-right">
+            <button type="button" class="btn-ghost-sm" id="cancelUploadBtn">Cancelar</button>
+            <button type="submit" class="btn-upload-primary">Conectar al cerebro</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST FLOTANTE -->
+  <div class="toast is-hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

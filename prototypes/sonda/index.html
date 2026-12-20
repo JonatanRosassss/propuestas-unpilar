@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sonda · Monitor de cambios y alertas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar (48px) -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a class="hub-link" href="../index.html" aria-label="Volver al Hub">← Hub</a>
+        <span class="topbar-sep" aria-hidden="true"></span>
+        <a class="brand" href="#sondas" id="brandHome" aria-label="Sonda inicio">
+          <svg class="brand-mark" width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+            <path d="M2.5 8V2.5H8" stroke="#E0961F" stroke-width="1.5" stroke-linecap="square"/>
+            <path d="M14 19.5H19.5V14" stroke="#E0961F" stroke-width="1.5" stroke-linecap="square"/>
+            <path d="M11 6V9M11 13V16M6 11H9M13 11H16" stroke="#A8A8A3" stroke-width="1.25" stroke-linecap="square"/>
+            <rect x="9.75" y="9.75" width="2.5" height="2.5" fill="#E0961F"/>
+          </svg>
+          <span class="brand-name">Sonda</span>
+        </a>
+      </div>
+
+      <div class="topbar-center">
+        <label class="search-field" aria-label="Buscar sondas">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10.5 10.5L13.5 13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <input id="searchInput" type="search" placeholder="Buscar sonda o sitio..." autocomplete="off">
+          <button id="clearSearchBtn" class="search-clear" type="button" aria-label="Limpiar búsqueda" hidden>
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 4L12 12M12 4L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </label>
+      </div>
+
+      <div class="topbar-right">
+        <button id="checkAllBtn" class="btn-ghost" type="button">
+          <svg id="checkAllIcon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13 8A5 5 0 1 1 11.4 4.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M11.6 2V4.6H9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="btn-label-full">Chequear todo</span>
+          <span class="btn-label-short">Chequear</span>
+        </button>
+        <button id="newProbeBtn" class="btn-primary" type="button">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M8 3.2V12.8M3.2 8H12.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span class="btn-label-full">Nueva sonda</span>
+          <span class="btn-label-short">Nueva</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-column Body -->
+    <div class="workspace">
+      <!-- Icon Rail -->
+      <nav class="icon-rail" aria-label="Navegación principal">
+        <button class="rail-btn is-active" type="button" data-view="sondas" title="Sondas" aria-label="Sondas" aria-current="page">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="6.25" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="10" cy="10" r="1.5" fill="currentColor"/>
+            <path d="M10 1.75V4.25M10 15.75V18.25M1.75 10H4.25M15.75 10H18.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span class="rail-label">Sondas</span>
+        </button>
+        <button class="rail-btn" type="button" data-view="alertas" title="Alertas" aria-label="Alertas">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M10 3C7.2 3 5.2 5.1 5.2 7.8V11.2L3.5 13.7H16.5L14.8 11.2V7.8C14.8 5.1 12.8 3 10 3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M8 14.5C8.2 15.8 9 16.7 10 16.7C11 16.7 11.8 15.8 12 14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span class="rail-count" id="railAlertCount">2</span>
+          <span class="rail-label">Alertas</span>
+        </button>
+        <button class="rail-btn" type="button" data-view="canales" title="Canales" aria-label="Canales">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M17.2 3.3L2.8 9.2L8.4 11.4L10.6 17L17.2 3.3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M8.4 11.4L12.7 7.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span class="rail-label">Canales</span>
+        </button>
+        <button class="rail-btn" type="button" data-view="simulador" title="Simulador" aria-label="Simulador">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M3.5 7.5V3.5H7.5M12.5 3.5H16.5V7.5M16.5 12.5V16.5H12.5M7.5 16.5H3.5V12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/>
+            <path d="M9.5 9.5L14.5 11.6L11.9 12.4L11.1 15L9.5 9.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+          </svg>
+          <span class="rail-label">Simulador</span>
+        </button>
+      </nav>
+
+      <!-- Main Canvas -->
+      <main class="canvas" id="mainCanvas">
+        <!-- View: Sondas / Alertas -->
+        <section class="view-pane" id="probesView">
+          <div class="title-row">
+            <div class="title-stack">
+              <h1 id="pageTitle">Sondas activas</h1>
+              <p class="finding-line" id="findingLine">2 cambios sin revisar en las últimas 24 h · 0 errores</p>
+            </div>
+            <div class="title-actions">
+              <button id="markAllReadBtn" class="btn-subtle" type="button">Marcar revisadas</button>
+            </div>
+          </div>
+
+          <!-- KPI Strip (single divided card) -->
+          <section class="kpi-strip" aria-label="Resumen de sondas">
+            <div class="kpi-cell">
+              <span class="kpi-label">Activas</span>
+              <span class="kpi-value" id="kpiActive">5</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Sin revisar</span>
+              <span class="kpi-value is-positive" id="kpiUnreviewed">2</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Chequeos 24 h</span>
+              <span class="kpi-value" id="kpiChecks">142</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Errores</span>
+              <span class="kpi-value is-zero" id="kpiErrors">0</span>
+            </div>
+          </section>
+
+          <!-- Step-Chart Card -->
+          <section class="panel chart-card" aria-label="Historial de la sonda seleccionada">
+            <div class="chart-head">
+              <div class="chart-meta">
+                <div class="chart-title-line">
+                  <h2 id="chartTitle">RTX 4060 8GB</h2>
+                  <span class="chart-sub" id="chartSub">CompraGamer · Objetivo &lt; $510.000</span>
+                </div>
+              </div>
+              <div class="chart-figure">
+                <span class="chart-current mono-val" id="chartCurrent">$489.500</span>
+                <span class="chart-delta mono-val is-positive" id="chartDelta">-$30.500</span>
+              </div>
+            </div>
+            <div class="chart-wrap" id="chartWrap">
+              <svg id="stepChartSvg" class="step-chart" role="img" aria-label="Gráfico escalonado de valores"></svg>
+              <div class="chart-tooltip" id="chartTooltip" hidden></div>
+            </div>
+          </section>
+
+          <!-- Probes Table Card -->
+          <section class="panel table-card" aria-label="Lista de vigilancia">
+            <div class="table-card-head">
+              <div class="table-head-left">
+                <h2>Vigilancia</h2>
+                <span class="table-count" id="tableCount">4 de 5</span>
+              </div>
+              <button id="toggleRowsBtn" class="btn-subtle" type="button">Ver todas · 5</button>
+            </div>
+
+            <div class="table-scroll">
+              <table class="probes-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Sonda</th>
+                    <th scope="col">Condición</th>
+                    <th scope="col" class="col-num">Último valor</th>
+                    <th scope="col" class="col-num">Cambio</th>
+                    <th scope="col" class="col-state">Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="probesTbody"></tbody>
+              </table>
+            </div>
+
+            <div class="empty-state" id="tableEmpty" hidden>
+              <p class="empty-title" id="emptyTitle">Sin coincidencias para la búsqueda.</p>
+              <button id="emptyResetBtn" class="btn-subtle" type="button">Ver todas las sondas</button>
+            </div>
+          </section>
+        </section>
+
+        <!-- View: Canales (inline configuration) -->
+        <section class="view-pane" id="channelsView" hidden>
+          <div class="title-row">
+            <div class="title-stack">
+              <h1>Canales de aviso</h1>
+              <p class="finding-line" id="channelsSummary">3 destinos activos · entrega instantánea sin ruido</p>
+            </div>
+          </div>
+
+          <div class="channels-grid" id="channelsGrid"></div>
+        </section>
+      </main>
+
+      <!-- Right Inspector -->
+      <aside class="inspector" id="inspector" aria-label="Inspector de sonda">
+        <div class="inspector-top">
+          <div class="inspector-head-row">
+            <button id="mobileBackBtn" class="btn-subtle mobile-back" type="button">← Volver</button>
+            <div class="inspector-title-block">
+              <h2 id="inspTitle">RTX 4060 8GB</h2>
+              <p class="inspector-meta" id="inspMeta">CompraGamer · c/ 15 min</p>
+            </div>
+            <button id="inspMarkReadBtn" class="btn-subtle insp-mark-btn" type="button">Revisada</button>
+          </div>
+        </div>
+
+        <div class="inspector-tabs" role="tablist" aria-label="Vistas del inspector">
+          <button class="insp-tab is-active" type="button" role="tab" aria-selected="true" data-tab="mira">Mira DOM</button>
+          <button class="insp-tab" type="button" role="tab" aria-selected="false" data-tab="diff">Diff</button>
+          <button class="insp-tab" type="button" role="tab" aria-selected="false" data-tab="aviso">Aviso</button>
+        </div>
+
+        <div class="inspector-body" id="inspectorBody">
+          <!-- Tab: Mira DOM -->
+          <div class="tab-panel" id="tabMira" role="tabpanel">
+            <div class="dom-preview-frame" id="domPreviewFrame"></div>
+            <dl class="meta-list" id="miraMetaList"></dl>
+          </div>
+
+          <!-- Tab: Diff -->
+          <div class="tab-panel" id="tabDiff" role="tabpanel" hidden>
+            <div id="diffPanelContent"></div>
+          </div>
+
+          <!-- Tab: Aviso -->
+          <div class="tab-panel" id="tabAviso" role="tabpanel" hidden>
+            <div class="channel-switch" role="tablist" aria-label="Formato del canal">
+              <button class="chan-tab is-active" type="button" data-channel="Telegram">Telegram</button>
+              <button class="chan-tab" type="button" data-channel="Discord">Discord</button>
+              <button class="chan-tab" type="button" data-channel="Email">Email</button>
+            </div>
+            <div id="noticePreview"></div>
+            <div class="notice-foot">
+              <button id="editChannelLink" class="text-action" type="button">Configurar destinos</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="inspector-sim">
+          <button id="simulateBtn" class="btn-sim" type="button">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M9 1.75L3.75 9H8L7 14.25L12.25 7H8L9 1.75Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+            </svg>
+            <span>Simular cambio ahora</span>
+          </button>
+          <p class="sim-note">Simulación local de demo · no envía mensajes reales</p>
+        </div>
+
+        <div class="inspector-log">
+          <div class="log-head">
+            <h3>Últimos 3 chequeos</h3>
+            <span class="log-total" id="logTotalChecks">48 en 24 h</span>
+          </div>
+          <ul class="log-list" id="recentChecksList"></ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Modal: Nueva Sonda / Colocar Mira -->
+  <div class="modal-backdrop" id="pickerModal" hidden aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <h2 id="modalTitle">Colocar mira en una página</h2>
+          <p class="modal-sub">Pasá el cursor y hacé clic sobre el dato que querés vigilar.</p>
+        </div>
+        <button id="closeModalBtn" class="modal-close" type="button" aria-label="Cerrar modal">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-tabs" role="tablist" aria-label="Páginas de ejemplo">
+        <button class="site-tab is-active" type="button" data-site="compragamer">CompraGamer Hardware</button>
+        <button class="site-tab" type="button" data-site="unpilar">Campus UNPilar Notas</button>
+        <button class="site-tab" type="button" data-site="turnos">Turnos Pilar</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="picker-stage">
+          <div class="mock-browser-bar">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <rect x="3" y="7" width="10" height="6.5" rx="1" stroke="currentColor" stroke-width="1.4"/>
+              <path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0V7" stroke="currentColor" stroke-width="1.4"/>
+            </svg>
+            <span class="mock-url" id="mockBrowserUrl">compragamer.com/productos/hardware</span>
+            <span class="picker-hint" id="pickerStateHint">Elegí un elemento</span>
+          </div>
+
+          <div class="mock-viewport" id="mockViewport">
+            <div id="mockPageContent"></div>
+            <div class="live-reticle" id="hoverReticle" hidden>
+              <span class="reticle-tag" id="hoverReticleTag">Dato</span>
+            </div>
+            <div class="live-reticle is-locked" id="lockedReticle" hidden>
+              <span class="reticle-tag" id="lockedReticleTag">Mira fijada</span>
+            </div>
+          </div>
+        </div>
+
+        <form class="picker-form" id="createProbeForm" novalidate>
+          <div class="picked-summary" id="pickedSummary">
+            <span class="picked-caption">Elemento seleccionado</span>
+            <strong class="picked-value" id="pickedValueText">Ninguno todavía</strong>
+            <span class="picked-selector mono-val" id="pickedSelectorText">Hacé clic en el sitio de la izquierda</span>
+          </div>
+
+          <div class="form-group">
+            <label for="probeNameInput">Nombre de la sonda</label>
+            <input id="probeNameInput" type="text" placeholder="Ej. DDR5 32GB Kingston" required>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="probeRuleType">Condición</label>
+              <select id="probeRuleType">
+                <option value="lt">baja de</option>
+                <option value="gt">sube de</option>
+                <option value="contains">aparece el texto</option>
+                <option value="any">cualquier cambio</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="probeRuleValue">Valor objetivo</label>
+              <input id="probeRuleValue" type="text" placeholder="$155.000">
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="probeFreq">Frecuencia</label>
+              <select id="probeFreq">
+                <option value="c/ 10 min">c/ 10 min</option>
+                <option value="c/ 30 min" selected>c/ 30 min</option>
+                <option value="c/ 1 h">c/ 1 h</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="probeChannel">Canal</label>
+              <select id="probeChannel">
+                <option value="Telegram">Telegram</option>
+                <option value="Discord">Discord</option>
+                <option value="Email">Email</option>
+              </select>
+            </div>
+          </div>
+
+          <p class="form-error" id="formError" role="alert" hidden></p>
+
+          <div class="modal-actions">
+            <button id="cancelModalBtn" class="btn-ghost" type="button">Cancelar</button>
+            <button id="confirmCreateBtn" class="btn-primary" type="submit">Crear sonda</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

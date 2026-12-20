@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Torei · Mesa M4RT · Aula 304</title>
+  <meta name="description" content="Mesa viva efímera de aula sin registro: portapapeles, pizarra sobre captura y archivos temporales con destrucción auditable.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Bar (44px desktop / 48px mobile) -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <a href="../index.html" class="hub-link" aria-label="Volver al índice de propuestas">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M10 3.5L5.5 8L10 12.5"/>
+          </svg>
+          <span>Hub</span>
+        </a>
+
+        <span class="topbar-sep" aria-hidden="true"></span>
+
+        <a href="#mesa" class="brand" aria-label="Torei">
+          <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B56B8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 10.5L5 17.5H19L21.5 10.5"/>
+            <path d="M6.8 10.5L8.8 13.5H15.2L17.2 10.5"/>
+          </svg>
+          <span class="brand-name">Torei</span>
+        </a>
+
+        <nav class="breadcrumb" aria-label="Ubicación actual">
+          <span class="crumb-slash" aria-hidden="true">/</span>
+          <span class="crumb-room" id="crumbRoom">Aula 304</span>
+          <span class="crumb-slash" aria-hidden="true">/</span>
+          <span class="crumb-code" id="crumbCode">M4RT</span>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn btn-secondary desktop-only" id="btnOpenTab" title="Abre una segunda pestaña simulando a Sofi conectada a la misma mesa">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.5 3.5H3.5C2.95 3.5 2.5 3.95 2.5 4.5V12.5C2.5 13.05 2.95 13.5 3.5 13.5H11.5C12.05 13.5 12.5 13.05 12.5 12.5V9.5"/>
+            <path d="M9.5 2.5H13.5V6.5"/>
+            <path d="M13.5 2.5L7.5 8.5"/>
+          </svg>
+          <span>Abrir 2ª pestaña</span>
+        </button>
+
+        <button type="button" class="mobile-qr-pill" id="btnMobileQr" aria-haspopup="dialog" aria-expanded="false" aria-controls="mobileDrawer">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#1B56B8" stroke-width="1.5" stroke-linecap="square" aria-hidden="true">
+            <rect x="2" y="2" width="4.5" height="4.5"/>
+            <rect x="9.5" y="2" width="4.5" height="4.5"/>
+            <rect x="2" y="9.5" width="4.5" height="4.5"/>
+            <path d="M9.5 9.5H11.5M14 9.5V14H9.5V12"/>
+          </svg>
+          <span>QR <strong id="mobileQrCode">M4RT</strong></span>
+        </button>
+
+        <button type="button" class="btn btn-primary" id="btnCopyLink" aria-label="Copiar link de la mesa">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.8 9.2L9.2 6.8"/>
+            <path d="M8.9 4.7L10.3 3.3C11.2 2.4 12.6 2.4 13.5 3.3C14.4 4.2 14.4 5.6 13.5 6.5L11.4 8.6C10.5 9.5 9.1 9.5 8.2 8.6"/>
+            <path d="M7.1 11.3L5.7 12.7C4.8 13.6 3.4 13.6 2.5 12.7C1.6 11.8 1.6 10.4 2.5 9.5L4.6 7.4C5.5 6.5 6.9 6.5 7.8 7.4"/>
+          </svg>
+          <span class="btn-label">Copiar link</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main workspace grid: Rail (228px) + Framed white sheet -->
+    <div class="workspace-frame">
+      <!-- Left Rail (desktop) -->
+      <aside class="rail" aria-label="Control de sala">
+        <div class="ticket-card" id="ticketCard">
+          <div class="ticket-head">
+            <span class="ticket-label">Sala temporal</span>
+            <span class="live-indicator" id="railStatus">
+              <span class="status-dot" id="railStatusDot" aria-hidden="true"></span>
+              <span id="railStatusText">En vivo</span>
+            </span>
+          </div>
+
+          <div class="room-code-display" id="railRoomCode">M4RT</div>
+
+          <button type="button" class="qr-trigger" id="btnExpandQr" aria-label="Ampliar código QR para proyectar en el aula" title="Click para ampliar QR">
+            <div class="qr-frame" id="railQr"></div>
+          </button>
+
+          <div class="fuse-block">
+            <div class="fuse-track" role="progressbar" aria-label="Tiempo restante de la mesa" aria-valuemin="0" aria-valuemax="100" aria-valuenow="71" id="railFuseTrack">
+              <div class="fuse-fill" id="railFuseFill"></div>
+            </div>
+            <div class="fuse-meta">
+              <span class="fuse-caption" id="railFuseCaption">Se borra en</span>
+              <span class="ttl-timer-code" id="railTimer">42:18</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rail-section">
+          <div class="rail-section-title">Vencimiento</div>
+          <div class="segmented" role="group" aria-label="Duración de la mesa" id="railTtlGroup">
+            <button type="button" class="seg-btn" data-ttl="900">15 min</button>
+            <button type="button" class="seg-btn is-active" data-ttl="3600" aria-pressed="true">1 h</button>
+            <button type="button" class="seg-btn" data-ttl="session">Al salir</button>
+          </div>
+        </div>
+
+        <div class="rail-section rail-people">
+          <div class="rail-section-title">
+            <span>En la mesa</span>
+            <span class="count-num" id="railPeerCount">(3)</span>
+          </div>
+          <ul class="peer-list" id="railPeerList"></ul>
+        </div>
+
+        <div class="rail-footer" id="railDestroyArea">
+          <button type="button" class="btn btn-destroy" id="btnDestroyInit">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.5 4.2H13.5"/>
+              <path d="M6 4.2V2.8C6 2.35 6.35 2 6.8 2H9.2C9.65 2 10 2.35 10 2.8V4.2"/>
+              <path d="M4.2 4.2L4.9 13C4.95 13.55 5.4 14 5.95 14H10.05C10.6 14 11.05 13.55 11.1 13L11.8 4.2"/>
+            </svg>
+            <span>Destruir mesa</span>
+          </button>
+
+          <div class="destroy-confirm" id="railDestroyConfirm" hidden>
+            <p class="destroy-confirm-text">¿Confirmar borrado?</p>
+            <div class="destroy-confirm-actions">
+              <button type="button" class="btn btn-destroy-solid" id="btnDestroyYes">Sí, destruir</button>
+              <button type="button" class="btn btn-secondary" id="btnDestroyNo">Cancelar</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Framed White Sheet -->
+      <main class="sheet" id="mesa">
+        <!-- Mobile Content Tabs (<= 640px) -->
+        <nav class="mobile-tabs" aria-label="Secciones de la mesa" id="mobileTabs">
+          <button type="button" class="mob-tab is-active" data-tab="clips" aria-selected="true">
+            Clips <span class="mob-tab-count" id="mobCountClips">3</span>
+          </button>
+          <button type="button" class="mob-tab" data-tab="board" aria-selected="false">
+            Pizarra
+          </button>
+          <button type="button" class="mob-tab" data-tab="files" aria-selected="false">
+            Archivos <span class="mob-tab-count" id="mobCountFiles">3</span>
+          </button>
+        </nav>
+
+        <!-- Active Mesa Content -->
+        <div class="sheet-active" id="sheetActive">
+          <div class="sheet-header">
+            <div class="sheet-title-group">
+              <h1 class="sheet-title" id="sheetTitle">Mesa M4RT · Aula 304</h1>
+              <p class="sheet-summary" id="sheetSummary">3 en la mesa · 3 archivos (1,8 MB) · se borra en 42:18</p>
+            </div>
+            <div class="sheet-session-badge" id="peerIdentityNote">
+              <span class="identity-dot" id="identityDot" aria-hidden="true"></span>
+              <span id="peerIdentityLabel">Sesión host · Vos</span>
+            </div>
+          </div>
+
+          <!-- Split 2-column equal height -->
+          <div class="split-grid">
+            <!-- Panel 1: Portapapeles vivo -->
+            <section class="panel panel-clips is-tab-active" data-panel="clips" aria-labelledby="clipsHeading">
+              <div class="panel-head">
+                <h2 class="panel-title" id="clipsHeading">Portapapeles vivo</h2>
+                <span class="meta-pill" id="clipCountPill">3 clips</span>
+              </div>
+
+              <form class="clip-composer" id="clipForm">
+                <label class="sr-only" for="clipInput">Pegar texto, código o enlace</label>
+                <textarea id="clipInput" class="clip-input" rows="2" placeholder="Pegá un snippet, link o apunte de clase..."></textarea>
+                <div class="composer-actions">
+                  <span class="composer-hint">Ctrl+Enter para enviar</span>
+                  <button type="submit" class="btn btn-outline-ink">Enviar a la mesa</button>
+                </div>
+              </form>
+
+              <ul class="clip-list" id="clipList" aria-label="Clips compartidos"></ul>
+            </section>
+
+            <!-- Panel 2: Pizarra rápida sobre imagen -->
+            <section class="panel panel-board" data-panel="board" aria-labelledby="boardHeading">
+              <div class="panel-head">
+                <h2 class="panel-title" id="boardHeading">Pizarra rápida</h2>
+                <span class="board-hint">Ctrl+V pega captura</span>
+              </div>
+
+              <div class="board-toolbar" role="toolbar" aria-label="Herramientas de pizarra">
+                <div class="tool-group" role="group" aria-label="Modo de dibujo">
+                  <button type="button" class="tool-btn is-active" data-tool="pen" aria-pressed="true" title="Trazo libre">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M11.6 2.6L13.4 4.4L5.2 12.6L2.5 13.5L3.4 10.8L11.6 2.6Z"/>
+                    </svg>
+                    <span>Trazo</span>
+                  </button>
+                  <button type="button" class="tool-btn" data-tool="arrow" aria-pressed="false" title="Flecha">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 13L13 3"/>
+                      <path d="M6.5 3H13V9.5"/>
+                    </svg>
+                    <span>Flecha</span>
+                  </button>
+                  <button type="button" class="tool-btn" data-tool="circle" aria-pressed="false" title="Círculo">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                      <ellipse cx="8" cy="8" rx="5.5" ry="4.8"/>
+                    </svg>
+                    <span>Círculo</span>
+                  </button>
+                </div>
+
+                <div class="tool-group stroke-group" role="group" aria-label="Grosor del trazo">
+                  <button type="button" class="stroke-btn" data-width="2" aria-pressed="false" aria-label="Grosor fino 2px" title="Fino">
+                    <span class="stroke-dot dot-sm"></span>
+                  </button>
+                  <button type="button" class="stroke-btn is-active" data-width="3.5" aria-pressed="true" aria-label="Grosor medio" title="Medio">
+                    <span class="stroke-dot dot-md"></span>
+                  </button>
+                  <button type="button" class="stroke-btn" data-width="6" aria-pressed="false" aria-label="Grosor grueso" title="Grueso">
+                    <span class="stroke-dot dot-lg"></span>
+                  </button>
+                </div>
+
+                <div class="tool-group action-group">
+                  <button type="button" class="icon-tool-btn" id="btnUndo" title="Deshacer (Ctrl+Z)" aria-label="Deshacer último trazo">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M5.5 3.5L2.5 6.5L5.5 9.5"/>
+                      <path d="M3 6.5H9.5C11.7 6.5 13.5 8.3 13.5 10.5C13.5 12.1 12.4 13 11 13"/>
+                    </svg>
+                  </button>
+                  <button type="button" class="icon-tool-btn" id="btnClearBoard" title="Limpiar trazos" aria-label="Limpiar trazos">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 3L13 13"/>
+                      <path d="M13 3L3 13"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="canvas-stage" id="canvasStage">
+                <canvas id="boardCanvas" width="960" height="540" aria-label="Pizarra anotable de la clase"></canvas>
+                <div class="canvas-drop-overlay" id="canvasDropOverlay" hidden>
+                  Soltá la imagen para pegarla en la pizarra
+                </div>
+              </div>
+
+              <div class="board-footer">
+                <div class="board-status" id="boardStatus">Captura precargada · 3 trazos</div>
+                <div class="board-footer-actions">
+                  <input type="file" id="bgFileInput" accept="image/*" hidden>
+                  <button type="button" class="btn btn-compact btn-secondary" id="btnChangeCapture">Cambiar captura</button>
+                  <button type="button" class="btn btn-compact btn-outline-ink" id="btnCopyImage">Copiar imagen</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Bottom Section: Archivos en la mesa -->
+          <section class="files-section" data-panel="files" aria-labelledby="filesHeading">
+            <div class="files-head">
+              <div class="files-title-wrap">
+                <h2 class="panel-title" id="filesHeading">Archivos en la mesa</h2>
+                <span class="meta-pill" id="filesMetaPill">3 archivos · 1,8 MB</span>
+              </div>
+
+              <div class="dropzone-inline" id="fileDropzone">
+                <input type="file" id="fileInput" multiple hidden>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M8 10.5V3"/>
+                  <path d="M5 6L8 3L11 6"/>
+                  <path d="M2.5 11.5V12.5C2.5 13.05 2.95 13.5 3.5 13.5H12.5C13.05 13.5 13.5 13.05 13.5 12.5V11.5"/>
+                </svg>
+                <span class="dropzone-text">Soltá archivos acá o</span>
+                <button type="button" class="dropzone-btn" id="btnPickFiles">elegí desde tu equipo</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="files-table" aria-describedby="filesSyncNote">
+                <thead>
+                  <tr>
+                    <th scope="col">Archivo</th>
+                    <th scope="col">Subido por</th>
+                    <th scope="col">Tipo</th>
+                    <th scope="col" class="num-col">Tamaño</th>
+                    <th scope="col" class="act-col">Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="filesTableBody"></tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="3" class="tfoot-label">Total temporal en esta mesa</td>
+                    <td class="num-col tfoot-total" id="filesTotalCell">1,8 MB</td>
+                    <td class="act-col tfoot-count" id="filesCountCell">3 archivos</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+
+            <p class="sync-note" id="filesSyncNote">
+              Sync local entre pestañas (BroadcastChannel) · producción vía WebRTC/WS
+            </p>
+          </section>
+        </div>
+
+        <!-- Destroyed Receipt State (Signature Element) -->
+        <section class="sheet-destroyed" id="sheetDestroyed" hidden aria-live="polite" aria-labelledby="receiptTitle">
+          <div class="receipt-card">
+            <div class="receipt-head">
+              <span class="receipt-badge">Purgado</span>
+              <span class="receipt-stamp" id="receiptTime">15:40:12</span>
+            </div>
+
+            <h1 class="receipt-title" id="receiptTitle">Mesa M4RT · Aula 304 destruida</h1>
+            <p class="receipt-subtitle" id="receiptSubtitle">Todos los datos locales fueron eliminados de la memoria de esta pestaña y notificados al resto.</p>
+
+            <dl class="receipt-ledger">
+              <div class="ledger-row">
+                <dt>Archivos</dt>
+                <dd id="receiptFiles">3 archivos · 1,8 MB purgados</dd>
+              </div>
+              <div class="ledger-row">
+                <dt>Portapapeles y pizarra</dt>
+                <dd id="receiptBoard">3 clips y 3 trazos borrados</dd>
+              </div>
+              <div class="ledger-row">
+                <dt>Retención posterior</dt>
+                <dd class="ledger-strong">0 bytes retenidos</dd>
+              </div>
+              <div class="ledger-row">
+                <dt>Estado del acceso</dt>
+                <dd id="receiptCodeState">Código M4RT invalidado</dd>
+              </div>
+              <div class="ledger-row">
+                <dt>Origen del cierre</dt>
+                <dd id="receiptReason">Borrado manual por host</dd>
+              </div>
+            </dl>
+
+            <div class="receipt-actions">
+              <button type="button" class="btn btn-primary" id="btnNewRoom">Abrir mesa nueva</button>
+              <a href="../index.html" class="btn btn-secondary">Volver al Hub</a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Drawer (QR, TTL, Participants, Destroy) -->
+  <div class="overlay-backdrop" id="mobileDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div class="drawer-title-group">
+          <h2 class="drawer-title" id="drawerTitle">Mesa <span class="room-code-inline" id="drawerRoomCode">M4RT</span></h2>
+          <a href="../index.html" class="drawer-hub-link">← Hub</a>
+        </div>
+        <button type="button" class="icon-close-btn" id="btnCloseDrawer" aria-label="Cerrar panel de sala">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="drawer-ticket">
+        <div class="drawer-qr-frame" id="drawerQr"></div>
+        <div class="drawer-fuse-info">
+          <span class="fuse-caption" id="drawerFuseCaption">Se borra en</span>
+          <span class="ttl-timer-code drawer-timer" id="drawerTimer">42:18</span>
+          <div class="fuse-track drawer-track">
+            <div class="fuse-fill" id="drawerFuseFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-section-title">Vencimiento</div>
+        <div class="segmented" role="group" aria-label="Duración de la mesa" id="drawerTtlGroup">
+          <button type="button" class="seg-btn" data-ttl="900">15 min</button>
+          <button type="button" class="seg-btn is-active" data-ttl="3600" aria-pressed="true">1 h</button>
+          <button type="button" class="seg-btn" data-ttl="session">Al salir</button>
+        </div>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-section-title">
+          <span>En la mesa</span>
+          <span class="count-num" id="drawerPeerCount">(3)</span>
+        </div>
+        <ul class="peer-list" id="drawerPeerList"></ul>
+      </div>
+
+      <div class="drawer-actions">
+        <button type="button" class="btn btn-secondary" id="btnDrawerOpenTab">Abrir 2ª pestaña</button>
+        <button type="button" class="btn btn-destroy" id="btnDrawerDestroyInit">Destruir mesa</button>
+        <div class="destroy-confirm" id="drawerDestroyConfirm" hidden>
+          <p class="destroy-confirm-text">¿Confirmar borrado?</p>
+          <div class="destroy-confirm-actions">
+            <button type="button" class="btn btn-destroy-solid" id="btnDrawerDestroyYes">Sí, destruir</button>
+            <button type="button" class="btn btn-secondary" id="btnDrawerDestroyNo">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enlarged QR Modal (classroom projector view) -->
+  <div class="overlay-backdrop" id="qrModal" hidden role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal-panel">
+      <div class="drawer-head">
+        <h2 class="drawer-title" id="qrModalTitle">Escaneá para entrar · Aula 304</h2>
+        <button type="button" class="icon-close-btn" id="btnCloseQrModal" aria-label="Cerrar código QR ampliado">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+            <path d="M3.5 3.5L12.5 12.5M12.5 3.5L3.5 12.5"/>
+          </svg>
+        </button>
+      </div>
+      <div class="qr-modal-body">
+        <div class="qr-modal-frame" id="modalQr"></div>
+        <div class="room-code-display modal-room-code" id="modalRoomCode">M4RT</div>
+        <p class="modal-hint" id="modalUrlPreview">torei.local/sala/M4RT</p>
+        <button type="button" class="btn btn-primary" id="btnModalCopyLink">Copiar link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast feedback overlay -->
+  <div class="toast-region" aria-live="polite" aria-atomic="true">
+    <div class="toast" id="toast" hidden></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
