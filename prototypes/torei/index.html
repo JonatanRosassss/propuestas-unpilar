@@ -24,7 +24,7 @@
 
         <span class="topbar-sep" aria-hidden="true"></span>
 
-        <a href="#mesa" class="brand" aria-label="Torei">
+        <a href="#inicio" class="brand" id="brandHomeLink" aria-label="Torei — Volver al inicio" title="Volver al inicio de Torei">
           <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B56B8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M2.5 10.5L5 17.5H19L21.5 10.5"/>
             <path d="M6.8 10.5L8.8 13.5H15.2L17.2 10.5"/>
@@ -32,7 +32,7 @@
           <span class="brand-name">Torei</span>
         </a>
 
-        <nav class="breadcrumb" aria-label="Ubicación actual">
+        <nav class="breadcrumb" id="topbarBreadcrumb" aria-label="Ubicación actual" hidden>
           <span class="crumb-slash" aria-hidden="true">/</span>
           <span class="crumb-room" id="crumbRoom">Aula 304</span>
           <span class="crumb-slash" aria-hidden="true">/</span>
@@ -40,7 +40,11 @@
         </nav>
       </div>
 
-      <div class="topbar-right">
+      <div class="topbar-right" id="topbarRoomActions" hidden>
+        <button type="button" class="btn btn-secondary desktop-only" id="btnBackToLobby" title="Volver a elegir Crear o Unirse a un Torei">
+          <span>Cambiar sala</span>
+        </button>
+
         <button type="button" class="btn btn-secondary desktop-only" id="btnOpenTab" title="Abre una segunda pestaña simulando a Sofi conectada a la misma mesa">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M6.5 3.5H3.5C2.95 3.5 2.5 3.95 2.5 4.5V12.5C2.5 13.05 2.95 13.5 3.5 13.5H11.5C12.05 13.5 12.5 13.05 12.5 12.5V9.5"/>
@@ -71,8 +75,157 @@
       </div>
     </header>
 
+    <!-- Entry Lobby: Crear Torei / Unirse a Torei -->
+    <section class="lobby-shell" id="toreiLobby" aria-label="Inicio de Torei">
+      <div class="lobby-sheet">
+        <!-- Main Choice View -->
+        <div class="lobby-home" id="lobbyHomeView">
+          <div class="lobby-badge">
+            <span class="lobby-badge-dot" aria-hidden="true"></span>
+            <span>Sin cuenta · Sin Bluetooth · 0 bytes al cerrar</span>
+          </div>
+
+          <div class="lobby-hero">
+            <div class="lobby-mark-wrap" aria-hidden="true">
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#1B56B8" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2.5 10.5L5 17.5H19L21.5 10.5"/>
+                <path d="M6.8 10.5L8.8 13.5H15.2L17.2 10.5"/>
+              </svg>
+            </div>
+            <h1 class="lobby-title">Torei</h1>
+            <p class="lobby-subtitle">Creá una sala temporal con código QR para compartir archivos, portapapeles y pizarra al instante, o unite a una sala activa.</p>
+          </div>
+
+          <div class="lobby-actions-row">
+            <button type="button" class="lobby-choice-btn lobby-choice-create" id="btnLobbyCreate">
+              <span class="choice-icon-box" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square">
+                  <rect x="3" y="3" width="6.5" height="6.5"/>
+                  <rect x="14.5" y="3" width="6.5" height="6.5"/>
+                  <rect x="3" y="14.5" width="6.5" height="6.5"/>
+                  <path d="M14.5 14.5H17.5M21 14.5V21H14.5V18"/>
+                </svg>
+              </span>
+              <span class="choice-text">
+                <strong>Crear Torei</strong>
+                <small>Genera tu sala con código QR y código de 4 letras</small>
+              </span>
+              <span class="choice-arrow" aria-hidden="true">→</span>
+            </button>
+
+            <button type="button" class="lobby-choice-btn lobby-choice-join" id="btnLobbyJoin">
+              <span class="choice-icon-box" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 8V5a1 1 0 0 1 1-1h3"/>
+                  <path d="M20 8V5a1 1 0 0 0-1-1h-3"/>
+                  <path d="M4 16v3a1 1 0 0 0 1 1h3"/>
+                  <path d="M20 16v3a1 1 0 0 1-1 1h-3"/>
+                  <path d="M7 12h10"/>
+                </svg>
+              </span>
+              <span class="choice-text">
+                <strong>Unirse a Torei</strong>
+                <small>Escaneá un QR o ingresá el código manual</small>
+              </span>
+              <span class="choice-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Join View: Scan QR (simulated) OR Manual 4-letter code -->
+        <div class="lobby-join" id="lobbyJoinView" hidden>
+          <div class="lobby-join-head">
+            <button type="button" class="btn btn-secondary" id="btnLobbyBack">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 3.5L5.5 8L10 12.5"/>
+              </svg>
+              <span>Volver</span>
+            </button>
+            <div class="lobby-join-titles">
+              <h2 class="lobby-join-title">Unirse a un Torei</h2>
+              <p class="lobby-join-sub">Elegí escanear el QR de otra pantalla o escribir el código de 4 letras.</p>
+            </div>
+          </div>
+
+          <div class="join-methods-grid">
+            <!-- Method 1: Simulated QR Scanner -->
+            <div class="join-card join-qr-card">
+              <div class="join-card-head">
+                <span class="join-step-tag">Opción 1</span>
+                <h3>Escanear código QR</h3>
+              </div>
+
+              <div class="qr-scanner-viewport" id="qrScannerViewport">
+                <div class="scanner-grid-bg" aria-hidden="true"></div>
+                <div class="scanner-reticle" aria-hidden="true">
+                  <span class="sc-corner sc-tl"></span>
+                  <span class="sc-corner sc-tr"></span>
+                  <span class="sc-corner sc-bl"></span>
+                  <span class="sc-corner sc-br"></span>
+                  <span class="scanner-laser"></span>
+                </div>
+                <div class="scanner-status-pill" id="scannerStatusText">Cámara lista · Apuntá al QR</div>
+              </div>
+
+              <button type="button" class="btn btn-cobalt join-full-btn" id="btnSimulateQrScan">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 8V5a1 1 0 0 1 1-1h3M20 8V5a1 1 0 0 0-1-1h-3M4 16v3a1 1 0 0 0 1 1h3M20 16v3a1 1 0 0 1-1 1h-3"/>
+                  <rect x="9" y="9" width="6" height="6"/>
+                </svg>
+                <span id="btnSimulateQrScanLabel">Simular escaneo de QR</span>
+              </button>
+            </div>
+
+            <!-- Method 2: Manual 4-letter code -->
+            <div class="join-card join-manual-card">
+              <div class="join-card-head">
+                <span class="join-step-tag">Opción 2</span>
+                <h3>Ingresar código manual</h3>
+              </div>
+
+              <form class="join-manual-form" id="joinCodeForm" novalidate>
+                <label class="join-field-label" for="joinCodeInput">Código de sala (4 caracteres)</label>
+                <input
+                  type="text"
+                  id="joinCodeInput"
+                  class="join-code-input"
+                  maxlength="4"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="M4RT"
+                  aria-describedby="joinCodeError"
+                />
+
+                <div class="join-quick-row">
+                  <span class="join-quick-hint">Sala activa de prueba:</span>
+                  <button type="button" class="join-quick-chip" id="btnQuickFillM4RT">Usar M4RT</button>
+                </div>
+
+                <label class="join-field-label" for="joinPeerNameInput">Tu nombre (opcional)</label>
+                <input
+                  type="text"
+                  id="joinPeerNameInput"
+                  class="join-name-input"
+                  maxlength="20"
+                  autocomplete="off"
+                  placeholder="Ej: Lucas, Sofi..."
+                />
+
+                <p class="join-error-msg" id="joinCodeError" hidden></p>
+
+                <button type="submit" class="btn btn-primary join-full-btn">
+                  <span>Entrar a la sala</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Main workspace grid: Rail (228px) + Framed white sheet -->
-    <div class="workspace-frame">
+    <div class="workspace-frame" id="workspaceFrame" hidden>
       <!-- Left Rail (desktop) -->
       <aside class="rail" aria-label="Control de sala">
         <div class="ticket-card" id="ticketCard">

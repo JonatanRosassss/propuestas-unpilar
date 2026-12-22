@@ -18,11 +18,13 @@
 
   // Parse URL params (?room=M4RT&peer=Sofi)
   const params = new URLSearchParams(window.location.search);
+  const hasExplicitRoom = params.has('room');
   const initialRoomParam = (params.get('room') || 'M4RT').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'M4RT';
   const peerParamRaw = (params.get('peer') || '').trim();
-  const isHostTab = !peerParamRaw;
-  const localPeerName = isHostTab ? 'Vos (host)' : peerParamRaw.slice(0, 20);
-  const localShortName = isHostTab ? 'Vos' : localPeerName;
+  let isHostTab = !peerParamRaw;
+  let localPeerName = isHostTab ? 'Vos (host)' : peerParamRaw.slice(0, 20);
+  let localShortName = isHostTab ? 'Vos' : localPeerName;
+  let inLobby = !hasExplicitRoom;
   const tabId = `tab-${Math.random().toString(36).slice(2, 9)}`;
 
   function makeInitialClips() {
@@ -271,7 +273,28 @@
     btnCloseQrModal: document.getElementById('btnCloseQrModal'),
     btnModalCopyLink: document.getElementById('btnModalCopyLink'),
 
-    toast: document.getElementById('toast')
+    toast: document.getElementById('toast'),
+
+    brandHomeLink: document.getElementById('brandHomeLink'),
+    topbarBreadcrumb: document.getElementById('topbarBreadcrumb'),
+    topbarRoomActions: document.getElementById('topbarRoomActions'),
+    btnBackToLobby: document.getElementById('btnBackToLobby'),
+    toreiLobby: document.getElementById('toreiLobby'),
+    lobbyHomeView: document.getElementById('lobbyHomeView'),
+    lobbyJoinView: document.getElementById('lobbyJoinView'),
+    btnLobbyCreate: document.getElementById('btnLobbyCreate'),
+    btnLobbyJoin: document.getElementById('btnLobbyJoin'),
+    btnLobbyBack: document.getElementById('btnLobbyBack'),
+    qrScannerViewport: document.getElementById('qrScannerViewport'),
+    scannerStatusText: document.getElementById('scannerStatusText'),
+    btnSimulateQrScan: document.getElementById('btnSimulateQrScan'),
+    btnSimulateQrScanLabel: document.getElementById('btnSimulateQrScanLabel'),
+    joinCodeForm: document.getElementById('joinCodeForm'),
+    joinCodeInput: document.getElementById('joinCodeInput'),
+    joinPeerNameInput: document.getElementById('joinPeerNameInput'),
+    btnQuickFillM4RT: document.getElementById('btnQuickFillM4RT'),
+    joinCodeError: document.getElementById('joinCodeError'),
+    workspaceFrame: document.getElementById('workspaceFrame')
   };
 
   // Integrity helpers (SI decimal units: 1 KB = 1000 B, 1 MB = 1000000 B)
@@ -1476,7 +1499,7 @@
   bindTtlGroup(dom.drawerTtlGroup);
 
   const tickInterval = window.setInterval(() => {
-    if (state.destroyed || state.ttlMode === 'session') return;
+    if (inLobby || state.destroyed || state.ttlMode === 'session') return;
     state.ttlRemaining = Math.max(0, state.ttlRemaining - 1);
     renderTtl();
     updateSummary();
@@ -1733,17 +1756,232 @@
     updateSummary();
   }
 
-  // Boot
-  buildStarterCapture();
-  renderAll();
-  resizeCanvas();
-  initChannel();
-  runAssertions('init');
+  // =========================================================
+  // Entry Lobby Controller (Crear Torei / Unirse a Torei)
+  // =========================================================
+  let qrScanTimers = [];
+
+  function clearQrScanTimers() {
+    qrScanTimers.forEach((t) => window.clearTimeout(t));
+    qrScanTimers = [];
+  }
+
+  function resetQrScannerUi() {
+    clearQrScanTimers();
+    if (!dom.qrScannerViewport) return;
+    dom.qrScannerViewport.classList.remove('is-scanning', 'is-detected');
+    dom.scannerStatusText.textContent = 'Cámara lista · Apuntá al QR';
+    dom.btnSimulateQrScan.disabled = false;
+    dom.btnSimulateQrScanLabel.textContent = 'Simular escaneo de QR';
+  }
+
+  function showLobby(subView = 'home') {
+    inLobby = true;
+    resetQrScannerUi();
+    if (dom.joinCodeError) dom.joinCodeError.hidden = true;
+    dom.toreiLobby.hidden = false;
+    dom.lobbyHomeView.hidden = subView !== 'home';
+    dom.lobbyJoinView.hidden = subView !== 'join';
+    dom.workspaceFrame.hidden = true;
+    dom.topbarBreadcrumb.hidden = true;
+    dom.topbarRoomActions.hidden = true;
+    document.title = 'Torei · Crear o Unirse a una sala';
+    if (subView === 'join' && dom.joinCodeInput) {
+      window.requestAnimationFrame(() => dom.joinCodeInput.focus());
+    }
+  }
+
+  function enterWorkspace(options = {}) {
+    const mode = options.mode || 'create'; // 'create' | 'join' | 'direct'
+    const code = (options.roomCode || 'M4RT').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'M4RT';
+    const guestNameRaw = (options.peerName || '').trim();
+
+    inLobby = false;
+    resetQrScannerUi();
+
+    if (mode === 'create') {
+      isHostTab = true;
+      localPeerName = 'Vos (host)';
+      localShortName = 'Vos';
+      state.roomCode = code;
+      state.roomLabel = ROOM_LABEL;
+      state.destroyed = false;
+      state.destroyReason = '';
+      state.destroyStamp = '';
+      state.purgedSummary = null;
+      state.ttlMode = '3600';
+      state.ttlTotal = DEFAULT_TTL_SECONDS;
+      state.ttlRemaining = INITIAL_REMAINING_SECONDS;
+      state.clips = makeInitialClips();
+      state.files = makeInitialFiles();
+      state.strokes = makeInitialStrokes();
+      state.peers = makeInitialPeers();
+      state.captureLabel = 'Captura precargada';
+      state.customBgDataUrl = null;
+      customBgImage = null;
+    } else if (mode === 'join') {
+      const displayGuest = guestNameRaw ? guestNameRaw.slice(0, 20) : 'Invitado';
+      isHostTab = false;
+      localPeerName = displayGuest;
+      localShortName = displayGuest;
+      state.roomCode = code;
+      state.roomLabel = code === 'M4RT' ? ROOM_LABEL : `Sala ${code}`;
+      state.destroyed = false;
+      state.destroyReason = '';
+      state.destroyStamp = '';
+      state.purgedSummary = null;
+      state.ttlMode = '3600';
+      state.ttlTotal = DEFAULT_TTL_SECONDS;
+      state.ttlRemaining = INITIAL_REMAINING_SECONDS;
+      state.clips = makeInitialClips();
+      state.files = makeInitialFiles();
+      state.strokes = makeInitialStrokes();
+      state.peers = makeInitialPeers();
+      state.captureLabel = 'Captura precargada';
+      state.customBgDataUrl = null;
+      customBgImage = null;
+    }
+
+    // Restore workspace controls in case previous session was destroyed
+    dom.btnDestroyInit.hidden = false;
+    dom.btnDrawerDestroyInit.hidden = false;
+    dom.btnCopyLink.disabled = false;
+    dom.btnOpenTab.disabled = false;
+    dom.sheetDestroyed.hidden = true;
+    dom.sheetActive.hidden = false;
+    dom.sheetActive.classList.remove('is-destroyed-hidden');
+    dom.mobileTabs.hidden = false;
+
+    dom.toreiLobby.hidden = true;
+    dom.workspaceFrame.hidden = false;
+    dom.topbarBreadcrumb.hidden = false;
+    dom.topbarRoomActions.hidden = false;
+
+    buildStarterCapture();
+    renderAll();
+    initChannel();
+
+    window.requestAnimationFrame(() => {
+      resizeCanvas();
+      drawBoard();
+      if (dom.tfootLabel) {
+        dom.tfootLabel.colSpan = window.innerWidth <= 640 ? 1 : 3;
+      }
+    });
+
+    if (mode === 'create') {
+      showToast(`Torei ${state.roomCode} creado · Escaneá el QR para conectar`);
+    } else if (mode === 'join') {
+      showToast(`Te uniste a la sala ${state.roomCode} como ${localShortName}`);
+    }
+  }
+
+  // Lobby event listeners
+  if (dom.btnLobbyCreate) {
+    dom.btnLobbyCreate.addEventListener('click', () => {
+      enterWorkspace({ mode: 'create', roomCode: 'M4RT' });
+    });
+  }
+
+  if (dom.btnLobbyJoin) {
+    dom.btnLobbyJoin.addEventListener('click', () => {
+      showLobby('join');
+    });
+  }
+
+  if (dom.btnLobbyBack) {
+    dom.btnLobbyBack.addEventListener('click', () => {
+      showLobby('home');
+    });
+  }
+
+  if (dom.btnBackToLobby) {
+    dom.btnBackToLobby.addEventListener('click', () => {
+      showLobby('home');
+    });
+  }
+
+  if (dom.brandHomeLink) {
+    dom.brandHomeLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      showLobby('home');
+    });
+  }
+
+  if (dom.btnQuickFillM4RT && dom.joinCodeInput) {
+    dom.btnQuickFillM4RT.addEventListener('click', () => {
+      dom.joinCodeInput.value = 'M4RT';
+      dom.joinCodeError.hidden = true;
+      dom.joinCodeInput.focus();
+    });
+  }
+
+  if (dom.joinCodeInput) {
+    dom.joinCodeInput.addEventListener('input', () => {
+      dom.joinCodeInput.value = dom.joinCodeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+      if (dom.joinCodeError) dom.joinCodeError.hidden = true;
+    });
+  }
+
+  if (dom.joinCodeForm) {
+    dom.joinCodeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = (dom.joinCodeInput.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (raw.length < 4) {
+        dom.joinCodeError.textContent = 'Ingresá los 4 caracteres del código de sala (ej: M4RT).';
+        dom.joinCodeError.hidden = false;
+        dom.joinCodeInput.focus();
+        return;
+      }
+      dom.joinCodeError.hidden = true;
+      enterWorkspace({
+        mode: 'join',
+        roomCode: raw,
+        peerName: dom.joinPeerNameInput ? dom.joinPeerNameInput.value : ''
+      });
+    });
+  }
+
+  if (dom.btnSimulateQrScan) {
+    dom.btnSimulateQrScan.addEventListener('click', () => {
+      clearQrScanTimers();
+      dom.btnSimulateQrScan.disabled = true;
+      dom.btnSimulateQrScanLabel.textContent = 'Enfocando QR...';
+      dom.qrScannerViewport.classList.remove('is-detected');
+      dom.qrScannerViewport.classList.add('is-scanning');
+      dom.scannerStatusText.textContent = 'Escaneando código QR...';
+
+      const t1 = window.setTimeout(() => {
+        dom.qrScannerViewport.classList.remove('is-scanning');
+        dom.qrScannerViewport.classList.add('is-detected');
+        dom.scannerStatusText.textContent = '✓ QR detectado · Sala M4RT';
+        dom.btnSimulateQrScanLabel.textContent = 'Conectando a M4RT...';
+      }, 650);
+
+      const t2 = window.setTimeout(() => {
+        enterWorkspace({
+          mode: 'join',
+          roomCode: 'M4RT',
+          peerName: (dom.joinPeerNameInput && dom.joinPeerNameInput.value.trim()) || 'Invitado (QR)'
+        });
+      }, 1150);
+
+      qrScanTimers.push(t1, t2);
+    });
+  }
+
+  // Boot: start in Lobby unless opened directly with ?room=...
+  if (inLobby) {
+    showLobby('home');
+  } else {
+    enterWorkspace({ mode: 'direct', roomCode: initialRoomParam });
+    runAssertions('init');
+  }
 
   // Re-draw procedural editor once web fonts settle so IBM Plex Mono & Schibsted Grotesk render crisply inside canvas
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
-      if (!customBgImage && !state.destroyed) {
+      if (!inLobby && !customBgImage && !state.destroyed) {
         buildStarterCapture();
         drawBoard();
       }

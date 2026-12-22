@@ -1,13 +1,20 @@
 :root {
-  --ground: #F4F4F5;
+  --paper: #F2EFE9;
   --surface: #FFFFFF;
-  --surface-alt: #FAFAFB;
-  --border: #E2E2E5;
-  --control: #C8C8CE;
-  --ink: #111113;
-  --muted: #52525B;
-  --radius-card: 8px;
-  --radius-ctrl: 6px;
+  --ink: #0D0D0D;
+  --muted: #3A3A3D;
+  --poster-yellow: #FFE600;
+  --poster-red: #E52421;
+  --poster-pink: #FF9CE6;
+  --torei-color: #1746D4;
+  --sonda-color: #F5B400;
+  --trama-color: #6D28D9;
+  --border-w: 3px;
+  --shadow-hard: 7px 7px 0 #0D0D0D;
+  --shadow-hover: 11px 11px 0 #0D0D0D;
+  --font-display: 'Archivo Black', Impact, 'Arial Black', sans-serif;
+  --font-ui: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 *, *::before, *::after {
@@ -17,11 +24,15 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--ground);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(to right, rgba(13, 13, 13, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(13, 13, 13, 0.06) 1px, transparent 1px);
+  background-size: 32px 32px;
   color: var(--ink);
-  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 14px;
-  line-height: 1.45;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
 }
@@ -43,23 +54,23 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 3px solid var(--poster-red);
   outline-offset: 2px;
 }
 
-/* Top bar */
+/* Top Bar — Swiss Poster Neo-Brutalist Header */
 .topbar {
-  height: 52px;
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--border-w) solid var(--ink);
   flex-shrink: 0;
+  position: relative;
+  z-index: 20;
 }
 
 .topbar-inner {
-  max-width: 1240px;
-  height: 100%;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -69,103 +80,360 @@ button {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  background: var(--poster-yellow);
+  border: var(--border-w) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 6px 14px 6px 10px;
+}
+
+.brand-mark {
+  display: block;
+  flex-shrink: 0;
 }
 
 .brand-name {
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-
-.topbar-meta {
-  font-size: 13px;
-  color: var(--muted);
-}
-
-/* Main shell */
-.shell {
-  width: 100%;
-  max-width: 1240px;
-  margin: 0 auto;
-  padding: 28px 24px 24px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.intro {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-}
-
-.intro h1 {
-  margin: 0;
-  font-size: 26px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-}
-
-.subtitle {
-  margin: 6px 0 0;
-  font-size: 14px;
-  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--ink);
 }
 
 .shortcut-legend {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--muted);
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--ink);
   white-space: nowrap;
 }
 
-.shortcut-legend kbd {
+.shortcut-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.shortcut-chip:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+  background: var(--poster-yellow);
+}
+
+.shortcut-chip kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: var(--radius-ctrl);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  background: var(--ink);
+  color: var(--poster-yellow);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
 }
 
-/* 3 specimens grid: 3 * 381 + 2 * 24 = 1191 (inside 1240 - 48 = 1192) */
+/* Main Shell */
+.shell {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 34px 24px 44px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* Hero Poster Header (Zero subtitle below h1!) */
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 20px;
+  border-bottom: var(--border-w) solid var(--ink);
+}
+
+.intro-copy {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.intro h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(32px, 4.4vw, 54px);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.poster-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: var(--poster-red);
+  color: #FFFFFF;
+  border: var(--border-w) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+  flex-shrink: 0;
+}
+
+.poster-stamp-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--poster-yellow);
+  border: 1.5px solid var(--ink);
+  display: inline-block;
+}
+
+/* 3 Neo-Brutalist Cards Grid */
 .specimens {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  gap: 28px;
   align-items: stretch;
 }
 
 .specimen-card {
+  position: relative;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  overflow: hidden;
+  border: var(--border-w) solid var(--ink);
+  box-shadow: var(--shadow-hard);
   display: flex;
   flex-direction: column;
+  transition:
+    transform 200ms cubic-bezier(0.2, 0.85, 0.3, 1.15),
+    box-shadow 200ms cubic-bezier(0.2, 0.85, 0.3, 1.15);
+  will-change: transform, box-shadow;
 }
 
-/* Real HTML/SVG miniature previews (210px height) */
-.preview {
-  height: 210px;
-  padding: 14px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  flex-shrink: 0;
+.specimen-card:hover {
+  transform: translate(-5px, -6px);
+  box-shadow: var(--shadow-hover);
 }
+
+.specimen-card[data-app="torei"]:hover {
+  box-shadow: 11px 11px 0 var(--torei-color), 11px 11px 0 3px var(--ink);
+}
+
+.specimen-card[data-app="sonda"]:hover {
+  box-shadow: 11px 11px 0 var(--poster-yellow), 11px 11px 0 3px var(--ink);
+}
+
+.specimen-card[data-app="trama"]:hover {
+  box-shadow: 11px 11px 0 var(--trama-color), 11px 11px 0 3px var(--ink);
+}
+
+/* Colored Brutalist Poster Strip on top of each card */
+.card-ribbon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: var(--border-w) solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.specimen-card[data-app="torei"] .card-ribbon {
+  background: var(--torei-color);
+  color: #FFFFFF;
+}
+
+.specimen-card[data-app="sonda"] .card-ribbon {
+  background: var(--poster-yellow);
+  color: var(--ink);
+}
+
+.specimen-card[data-app="trama"] .card-ribbon {
+  background: var(--ink);
+  color: var(--poster-pink);
+}
+
+.ribbon-tag {
+  padding: 2px 7px;
+  border: 1.5px solid currentColor;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+}
+
+/* Preview Stage + Hover Video Auto-Play (1.2s delay) */
+.preview-stage {
+  position: relative;
+  height: 224px;
+  border-bottom: var(--border-w) solid var(--ink);
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--ink);
+}
+
+.preview {
+  width: 100%;
+  height: 100%;
+  padding: 14px;
+  display: flex;
+  transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 240ms ease;
+}
+
+.specimen-card:hover .preview {
+  transform: scale(1.03);
+}
+
+.specimen-card.is-video-playing .preview {
+  opacity: 0.08;
+}
+
+/* Hover Video Layer */
+.preview-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms ease;
+  z-index: 4;
+  background: var(--ink);
+}
+
+.specimen-card.is-video-playing .preview-video {
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Hover Charge Progress Bar (fills in 1.2s before autoplay triggers) */
+.hover-charge-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 5px;
+  background: rgba(13, 13, 13, 0.35);
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.specimen-card.is-charging .hover-charge-track {
+  opacity: 1;
+}
+
+.hover-charge-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--poster-yellow);
+  border-right: 2px solid var(--ink);
+}
+
+.specimen-card.is-charging .hover-charge-fill {
+  width: 100%;
+  transition: width 1.2s linear;
+}
+
+/* Live Preview Pill Overlay */
+.preview-live-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 9;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  background: var(--ink);
+  color: #FFFFFF;
+  border: 2px solid var(--poster-yellow);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 200ms ease, transform 200ms ease;
+  pointer-events: none;
+}
+
+.specimen-card.is-video-playing .preview-live-badge {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.live-rec-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--poster-red);
+  display: inline-block;
+  animation: recBlink 1s steps(2, start) infinite;
+}
+
+@keyframes recBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+/* Subtle hint pill while hovering during the 1.2s charge */
+.preview-hover-hint {
+  position: absolute;
+  bottom: 11px;
+  left: 10px;
+  z-index: 7;
+  padding: 3px 8px;
+  background: var(--poster-yellow);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 160ms ease, transform 160ms ease;
+  pointer-events: none;
+}
+
+.specimen-card.is-charging .preview-hover-hint {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.specimen-card.is-video-playing .preview-hover-hint {
+  opacity: 0;
+}
+
+/* ===========================
+   HTML/SVG Miniatures inside Preview
+   =========================== */
 
 /* Torei miniature */
 .preview-torei {
@@ -174,18 +442,18 @@ button {
 }
 
 .pv-torei-rail {
-  width: 72px;
+  width: 74px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   background: #FFFFFF;
-  border: 1px solid #D8E0EA;
-  border-radius: 6px;
+  border: 1.5px solid #0D0D0D;
   padding: 8px 6px;
 }
 
 .pv-torei-code {
+  font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 700;
   color: #111318;
@@ -193,9 +461,8 @@ button {
 
 .pv-torei-fuse {
   width: 100%;
-  height: 3px;
+  height: 4px;
   background: #DCE3EC;
-  border-radius: 2px;
   overflow: hidden;
 }
 
@@ -207,15 +474,15 @@ button {
 }
 
 .pv-torei-peers {
-  font-size: 11px;
+  font-size: 10.5px;
+  font-weight: 600;
   color: #4E5866;
 }
 
 .pv-torei-sheet {
   flex: 1;
   background: #FFFFFF;
-  border: 1px solid #D8E0EA;
-  border-radius: 10px;
+  border: 1.5px solid #0D0D0D;
   padding: 10px;
   display: flex;
   flex-direction: column;
@@ -231,7 +498,7 @@ button {
 
 .pv-torei-head strong {
   color: #111318;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .pv-torei-cols {
@@ -243,15 +510,13 @@ button {
 
 .pv-torei-clip, .pv-torei-board {
   background: #F3F6FA;
-  border: 1px solid #E2E8F0;
-  border-radius: 6px;
+  border: 1px solid #C5D0DE;
   padding: 8px;
 }
 
 .pv-line {
   height: 6px;
   background: #CBD5E1;
-  border-radius: 2px;
   margin-bottom: 6px;
 }
 
@@ -263,21 +528,23 @@ button {
   display: flex;
   justify-content: space-between;
   padding-top: 6px;
-  border-top: 1px solid #E5EBF2;
-  font-size: 11px;
+  border-top: 1px solid #D8E0EA;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
   color: #4E5866;
 }
 
 /* Sonda miniature */
 .preview-sonda {
-  background: #161618;
+  background: #141417;
   gap: 10px;
   color: #F2F2F0;
 }
 
 .pv-sonda-rail {
   width: 24px;
-  border-right: 1px solid #232326;
+  border-right: 1px solid #2A2A32;
   padding-right: 8px;
   display: flex;
   flex-direction: column;
@@ -289,19 +556,18 @@ button {
   display: block;
   width: 14px;
   height: 14px;
-  border: 1px solid #404045;
-  border-radius: 3px;
+  border: 1.5px solid #404045;
 }
 
 .pv-sonda-rail span.active {
   border-color: #E0961F;
+  background: rgba(224, 150, 31, 0.25);
 }
 
 .pv-sonda-main {
   flex: 1;
-  background: #111113;
-  border: 1px solid #232326;
-  border-radius: 6px;
+  background: #0D0D10;
+  border: 1.5px solid #2D2D35;
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -317,7 +583,8 @@ button {
 
 .pv-sonda-delta {
   color: #3EC27D;
-  font-weight: 600;
+  font-family: var(--font-mono);
+  font-weight: 700;
 }
 
 .pv-sonda-chart {
@@ -334,13 +601,14 @@ button {
 }
 
 .pv-sonda-sel {
-  border-bottom: 1px solid #E0961F;
+  border-bottom: 1.5px solid #E0961F;
   padding-bottom: 1px;
   color: #F2F2F0;
 }
 
 .pv-sonda-ok {
   color: #3EC27D;
+  font-weight: 700;
 }
 
 /* Trama miniature (Obsidian Neural Brain) */
@@ -353,7 +621,6 @@ button {
 .pv-trama-search {
   background: #0E121B;
   border: 1px solid #2B3652;
-  border-radius: 6px;
   padding: 6px 8px;
   display: flex;
   justify-content: space-between;
@@ -371,11 +638,10 @@ button {
 
 .pv-trama-mode {
   color: #E9D5FF;
-  background: rgba(168, 85, 247, 0.18);
-  border: 1px solid rgba(168, 85, 247, 0.4);
-  border-radius: 4px;
+  background: rgba(168, 85, 247, 0.22);
+  border: 1px solid rgba(168, 85, 247, 0.5);
   padding: 1px 6px;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 10px;
   white-space: nowrap;
   flex-shrink: 0;
@@ -385,7 +651,6 @@ button {
   flex: 1;
   min-height: 0;
   border: 1px solid #1D2436;
-  border-radius: 6px;
   overflow: hidden;
   display: flex;
 }
@@ -396,9 +661,11 @@ button {
   height: 100%;
 }
 
-/* Card body */
+/* ===========================
+   Card Body & Brutalist Actions
+   =========================== */
 .card-body {
-  padding: 20px;
+  padding: 22px 22px 24px;
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -415,143 +682,144 @@ button {
 .app-title-row {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .card-head h2 {
   margin: 0;
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-
-.swatch-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.swatch {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: var(--ink);
 }
 
 .pitch {
   margin: 0;
-  font-size: 14px;
-  color: var(--ink);
-  min-height: 60px;
-}
-
-.specs {
-  margin: 0;
-  border-top: 1px solid var(--border);
-}
-
-.specs div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 13px;
-}
-
-.specs dt {
-  color: var(--muted);
-}
-
-.specs dd {
-  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #1F1F23;
   font-weight: 500;
-  text-align: right;
+  flex: 1;
 }
 
+/* Stacked Centered CTA Layout: Big Centered Primary + Compact Secondary Video below */
 .card-actions {
-  margin-top: auto;
-  padding-top: 6px;
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 2px dashed rgba(13, 13, 13, 0.25);
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .btn-primary {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 20px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  padding: 0 14px;
-  border-radius: var(--radius-ctrl);
+  gap: 10px;
   background: var(--ink);
   color: #FFFFFF;
-  font-size: 13px;
-  font-weight: 500;
-  border: 1px solid var(--ink);
-  transition: opacity 0.15s ease;
+  border: var(--border-w) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  font-family: var(--font-display);
+  font-size: 16px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  transition: transform 140ms cubic-bezier(0.2, 0.85, 0.3, 1.2), box-shadow 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.specimen-card[data-app="torei"] .btn-primary {
+  background: var(--torei-color);
+  color: #FFFFFF;
+}
+
+.specimen-card[data-app="sonda"] .btn-primary {
+  background: var(--poster-yellow);
+  color: var(--ink);
+}
+
+.specimen-card[data-app="trama"] .btn-primary {
+  background: var(--trama-color);
+  color: #FFFFFF;
 }
 
 .btn-primary:hover {
-  opacity: 0.88;
+  transform: translate(-3px, -3px);
+  box-shadow: 7px 7px 0 var(--ink);
 }
 
-.btn-secondary {
+.btn-primary:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.btn-video-sm {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  padding: 0 12px;
-  border-radius: var(--radius-ctrl);
-  background: var(--surface);
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  background: var(--paper);
   color: var(--ink);
-  font-size: 13px;
-  font-weight: 500;
-  border: 1px solid var(--control);
-}
-
-.btn-secondary:hover {
-  background: var(--ground);
-}
-
-.link-inline {
-  margin-left: auto;
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
 }
 
-.link-inline:hover {
-  color: var(--ink);
+.btn-video-sm:hover {
+  background: var(--poster-yellow);
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 3.5px 3.5px 0 var(--ink);
+}
+
+.btn-video-sm:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--ink);
 }
 
 /* Footer */
 .hub-footer {
-  border-top: 1px solid var(--border);
-  background: var(--surface);
+  border-top: var(--border-w) solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
   margin-top: auto;
 }
 
 .hub-footer-inner {
-  max-width: 1240px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 12px 24px;
+  padding: 14px 24px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 16px;
+  font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
-/* Video modal (elevated dialog allowed per app-screens.md) */
+.hub-footer strong {
+  color: var(--poster-yellow);
+}
+
+/* Video Modal — Neo-Brutalist Frame */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(17, 17, 19, 0.56);
+  background: rgba(13, 13, 13, 0.78);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -565,17 +833,17 @@ button {
 
 .modal-dialog {
   width: 100%;
-  max-width: 960px;
+  max-width: 980px;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25); /* taste-skill-ignore */
+  border: var(--border-w) solid var(--ink);
+  box-shadow: 12px 12px 0 var(--poster-yellow), 12px 12px 0 3px var(--ink);
   overflow: hidden;
 }
 
 .modal-header {
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--border);
+  padding: 14px 20px;
+  background: var(--poster-yellow);
+  border-bottom: var(--border-w) solid var(--ink);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -584,29 +852,41 @@ button {
 
 .modal-header h3 {
   margin: 0;
-  font-size: 16px;
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: 18px;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  color: var(--ink);
 }
 
 .modal-sub {
   margin: 2px 0 0;
+  font-family: var(--font-mono);
   font-size: 12px;
-  color: var(--muted);
+  font-weight: 600;
+  color: var(--ink);
 }
 
 .modal-close {
-  height: 32px;
-  padding: 0 12px;
-  border-radius: var(--radius-ctrl);
-  border: 1px solid var(--control);
+  height: 36px;
+  padding: 0 16px;
+  border: 2.5px solid var(--ink);
   background: var(--surface);
   color: var(--ink);
-  font-size: 13px;
-  font-weight: 500;
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.modal-close:hover {
+  background: var(--poster-red);
+  color: #FFFFFF;
 }
 
 .modal-video-wrap {
-  background: #111113;
+  background: #0D0D0D;
   aspect-ratio: 16 / 9;
   display: flex;
   align-items: center;
@@ -628,18 +908,24 @@ button {
 
 .fallback-path {
   margin-top: 8px;
-  color: #A1A1AA;
+  color: var(--poster-yellow);
+  font-family: var(--font-mono);
   font-size: 12px;
 }
 
-/* Responsive: 768px & 390px */
+/* Responsive */
 @media (max-width: 1024px) {
   .specimens {
     grid-template-columns: 1fr;
+    max-width: 620px;
+    margin: 0 auto;
+    width: 100%;
   }
 
-  .pitch {
-    min-height: 0;
+  .intro {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
   }
 }
 
@@ -649,26 +935,39 @@ button {
     padding-right: 16px;
   }
 
-  .topbar-meta {
-    display: none;
-  }
-
-  .intro {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-
   .shortcut-legend {
     display: none;
   }
 
+  .poster-stamp {
+    font-size: 11px;
+    padding: 5px 10px;
+  }
+
   .hub-footer-inner {
     flex-direction: column;
+    align-items: flex-start;
     gap: 6px;
   }
 
-  .btn-primary, .btn-secondary {
-    min-height: 44px;
+  .btn-primary {
+    min-height: 52px;
+  }
+
+  .btn-video-sm {
+    min-height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .specimen-card,
+  .btn-primary,
+  .btn-video-sm,
+  .preview,
+  .preview-video,
+  .hover-charge-fill,
+  .live-rec-dot {
+    transition: none !important;
+    animation: none !important;
   }
 }
